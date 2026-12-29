@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Audit Report — Event-Registration App (Local Simulation v1.0)</title>
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #526079;
+    --line: #dce3ee;
+    --bg: #f6f8fc;
+    --card: #ffffff;
+    --brand: #4f2fb3;
+    --brand-soft: #f0ebff;
+    --crit: #b42318;
+    --crit-bg: #fef3f2;
+    --high: #c2410c;
+    --high-bg: #fff7ed;
+    --med: #a16207;
+    --med-bg: #fefce8;
+    --low: #1d4ed8;
+    --low-bg: #eff6ff;
+    --ok: #047857;
+    --ok-bg: #ecfdf5;
+    --warn: #6b7280;
+    --warn-bg: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  header.hero {
+    background: linear-gradient(135deg, #2b1566 0%, #4f2fb3 60%, #7048e8 100%);
+    color: #fff;
+    padding: 36px 34px;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(43, 21, 102, 0.18);
+    margin-bottom: 24px;
+  }
+  header.hero .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  header.hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; }
+  header.hero p { margin: 0; opacity: 0.92; max-width: 780px; }
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .meta-box {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .meta-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
+  .meta-box .v { font-weight: 600; font-size: 14px; margin-top: 2px; }
+
+  nav.toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 22px;
+  }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--brand);
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  nav.toc a:hover { background: var(--brand-soft); border-color: #c7b8f8; }
+
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(23, 32, 51, 0.03);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--brand-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    background: var(--brand);
+    color: #fff;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  h3 { margin: 18px 0 8px; font-size: 16px; }
+  .callout {
+    border-left: 4px solid var(--brand);
+    background: var(--brand-soft);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .callout.warn { border-left-color: var(--high); background: var(--high-bg); }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 16px 0 6px;
+  }
+  .kpi {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+  .kpi .big { font-size: 30px; font-weight: 800; line-height: 1.1; }
+  .kpi .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+  .kpi.crit { background: var(--crit-bg); border-color: #fecdca; color: var(--crit); }
+  .kpi.high { background: var(--high-bg); border-color: #fed7aa; color: var(--high); }
+  .kpi.med  { background: var(--med-bg); border-color: #fef08a; color: var(--med); }
+  .kpi.low  { background: var(--low-bg); border-color: #bfdbfe; color: var(--low); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5fb;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-crit { background: var(--crit-bg); color: var(--crit); border: 1px solid #fecdca; }
+  .b-high { background: var(--high-bg); color: var(--high); border: 1px solid #fed7aa; }
+  .b-med  { background: var(--med-bg); color: var(--med); border: 1px solid #fef08a; }
+  .b-low  { background: var(--low-bg); color: var(--low); border: 1px solid #bfdbfe; }
+  .b-pass { background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
+  .b-fail { background: var(--crit-bg); color: var(--crit); border: 1px solid #fecdca; }
+  .b-notrun { background: var(--warn-bg); color: var(--warn); border: 1px solid #d1d5db; }
+
+  /* 3x3 Matrix */
+  .matrix th, .matrix td { text-align: center; border: 1px solid var(--line); padding: 12px 10px; }
+  .matrix td.c-crit { background: var(--crit-bg); }
+  .matrix td.c-high { background: var(--high-bg); }
+  .matrix td.c-med  { background: var(--med-bg); }
+  .matrix td.c-low  { background: var(--low-bg); }
+  .matrix .score { font-weight: 800; font-size: 15px; display: block; }
+  .matrix .chips { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .chip {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.14);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Finding cards */
+  .finding {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .finding-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f8fafd;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .finding-head .title { font-weight: 700; font-size: 15px; }
+  .finding-body {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    font-size: 13.5px;
+  }
+  .finding-body .full { grid-column: 1 / -1; }
+  .field-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .dne-box {
+    background: #fff8f1;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  pre.logbox {
+    background: #141c2c;
+    color: #e6edf7;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font: 12.2px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    margin: 10px 0;
+  }
+  code {
+    background: #eef2f8;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font: 12.8px ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .svg-wrap { overflow-x: auto; margin: 12px 0; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 28px;
+  }
+  @media (max-width: 720px) {
+    .finding-body { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .wrap { max-width: none; padding: 0; }
+    nav.toc { display: none; }
+    section.card, .finding { break-inside: avoid; box-shadow: none; }
+    header.hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge, .kpi, .matrix td, .dne-box, pre.logbox { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">CareerSwami · Cybersecurity &amp; Security Audits · Project 1</div>
+    <h1>Security Audit Report — Fictional Event-Registration App</h1>
+    <p>Strictly local simulation covering written rules of engagement, data-flow &amp; threat modelling, a 1–3 severity rubric, log clues vs. proof analysis, all 8 findings with explicit non-claims, and safe remediation checks.</p>
+    <div class="meta-strip">
+      <div class="meta-box"><div class="k">Authorised Scope</div><div class="v">Local fictional files &amp; mock only</div></div>
+      <div class="meta-box"><div class="k">Auditor Alias</div><div class="v">YourName (replace before submit)</div></div>
+      <div class="meta-box"><div class="k">Report Date</div><div class="v">2026-12-29 · v1.0</div></div>
+      <div class="meta-box"><div class="k">Execution Honesty</div><div class="v">Config PS: PASS · Python CLI: Not run</div></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#exec">1. Executive Summary</a>
+    <a href="#roe">2. Rules of Engagement</a>
+    <a href="#dfd">3. Data Flow &amp; Threat Model</a>
+    <a href="#matrix">4. Severity Matrix</a>
+    <a href="#log">5. Log: Clues vs. Proof</a>
+    <a href="#findings">6. Evidence Register (F-01–F-08)</a>
+    <a href="#retest">7. Remediation &amp; Test Outputs</a>
+    <a href="#disclosure">8. Stretch, Disclosure &amp; Reflection</a>
+  </nav>
+
+  <!-- 1. Executive Summary -->
+  <section class="card" id="exec">
+    <h2><span class="num">1</span>Executive Summary</h2>
+    <p>This report audits a fictional event-registration application represented by an 8-line Python teaching mock (<code>Build/baseline/local_mock.py</code>), a 5-line dummy configuration file (<code>Brief/dummy-config.txt</code>), and a 6-line synthetic event log (<code>Brief/synthetic-log.txt</code>). <strong>No third-party system was contacted, no real credentials or personal records exist, and no destructive testing was performed.</strong></p>
+
+    <div class="kpi-row">
+      <div class="kpi crit"><div class="big">1</div><div class="lbl">Critical (Score 9)</div></div>
+      <div class="kpi high"><div class="big">3</div><div class="lbl">High (Score 6)</div></div>
+      <div class="kpi med"><div class="big">2</div><div class="lbl">Medium (Score 3–4)</div></div>
+      <div class="kpi low"><div class="big">2</div><div class="lbl">Low (Score 2)</div></div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Headline integrity finding:</strong> The synthetic log (<code>09:00–09:05</code>) shows a sequence <em>consistent with</em> misuse or compromise, led by <code>09:04 export_all by viewer</code>. It does <strong>not</strong> establish that an account was compromised, that data left the server, or that <code>invoice.exe</code> was malicious or executed.
+    </div>
+    <p><strong>No secrets presented:</strong> Dummy password values are omitted/redacted from all presentation views (see <code>Test/config_audit_baseline_output.txt</code>, length=27 redacted).</p>
+  </section>
+
+  <!-- 2. Rules of Engagement -->
+  <section class="card" id="roe">
+    <h2><span class="num">2</span>Rules of Engagement (Written Before Inspection)</h2>
+    <p><strong>Explicit boundary (from <code>Research/01_rules_of_engagement.md</code>):</strong> <em>No third-party system is in scope, and no destructive testing will take place.</em></p>
+    <table>
+      <thead><tr><th>In Scope (Authorised)</th><th>Out of Scope (Forbidden)</th><th>Prohibited Actions</th><th>Escalation Contact</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Local files inside <code>project1/</code>: starter brief, synthetic 6-line log, dummy configs, baseline &amp; remediated <code>DemoApp</code> mocks</td>
+          <td>Any third-party domain, university system, practice website, friend's project, private LAN, or production server</td>
+          <td>External/port scanning, destructive/DoS testing, phishing, social engineering, real creds, disabling OS security, executing <code>invoice.exe</code>, inventing test results</td>
+          <td><code>support@careerswami.com</code> / WhatsApp <code>+91 7383138418</code> (per brief) &amp; local learner owner</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. Data Flow & Threat Model -->
+  <section class="card" id="dfd">
+    <h2><span class="num">3</span>Data-Flow Sketch &amp; Threat Model</h2>
+    <p>Components marked <em>(modelled)</em> reflect the brief's description rather than code implemented inside the 8-line <code>local_mock.py</code> teaching stub.</p>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 980 280" width="100%" height="auto" role="img" aria-label="Event Registration App Data Flow Diagram" style="max-width:960px;font-family:system-ui,sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f2fb3"/>
+          </marker>
+        </defs>
+        <!-- Zones -->
+        <rect x="10" y="16" width="185" height="248" rx="12" fill="#f1f5fb" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+        <text x="102" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">UNTRUSTED / ACTORS</text>
+
+        <rect x="235" y="16" width="160" height="248" rx="12" fill="#f0ebff" stroke="#a78bfa" stroke-dasharray="5 4"/>
+        <text x="315" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#4f2fb3">TB-1: CLIENT UI</text>
+
+        <rect x="435" y="16" width="245" height="248" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+        <text x="557" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">APP LAYER (MOCK + BRIEF)</text>
+
+        <rect x="720" y="16" width="250" height="248" rx="12" fill="#fefce8" stroke="#eab308" stroke-dasharray="5 4"/>
+        <text x="845" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">TB-2 / TB-3: DATA AT REST</text>
+
+        <!-- Actor boxes -->
+        <rect x="28" y="60" width="150" height="44" rx="8" fill="#fff" stroke="#64748b"/>
+        <text x="103" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">Attendee / Admin</text>
+        <text x="103" y="95" text-anchor="middle" font-size="10" fill="#64748b">Normal registration flow</text>
+
+        <rect x="28" y="122" width="150" height="48" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+        <text x="103" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">TA-1: Viewer Account</text>
+        <text x="103" y="157" text-anchor="middle" font-size="10" fill="#9a3412">Insider misuse / 09:04 signal</text>
+
+        <rect x="28" y="188" width="150" height="48" rx="8" fill="#fef3f2" stroke="#b42318"/>
+        <text x="103" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#912018">TA-2 / TA-3 External</text>
+        <text x="103" y="223" text-anchor="middle" font-size="10" fill="#912018">Guessing / HTTP observer</text>
+
+        <!-- UI Box -->
+        <rect x="252" y="92" width="126" height="96" rx="10" fill="#fff" stroke="#4f2fb3" stroke-width="1.5"/>
+        <text x="315" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#172033">Web UI</text>
+        <text x="315" y="135" text-anchor="middle" font-size="10" fill="#64748b">(modelled)</text>
+        <text x="315" y="154" text-anchor="middle" font-size="10" fill="#b42318">Roles hidden only</text>
+        <text x="315" y="168" text-anchor="middle" font-size="10" fill="#1d4ed8">Cookie Secure=false</text>
+
+        <!-- App Boxes -->
+        <rect x="454" y="54" width="206" height="42" rx="8" fill="#fff" stroke="#475569"/>
+        <text x="557" y="73" text-anchor="middle" font-size="11.5" font-weight="700">Auth / Login (F-03, F-04)</text>
+        <text x="557" y="88" text-anchor="middle" font-size="10" fill="#64748b">allow_login_attempt() · PASSWORD</text>
+
+        <rect x="454" y="106" width="206" height="42" rx="8" fill="#fef3f2" stroke="#b42318" stroke-width="1.5"/>
+        <text x="557" y="125" text-anchor="middle" font-size="11.5" font-weight="700" fill="#912018">Export Endpoint (F-01)</text>
+        <text x="557" y="140" text-anchor="middle" font-size="10" fill="#912018">can_export() → Critical (9)</text>
+
+        <rect x="454" y="158" width="206" height="42" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+        <text x="557" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">Upload Handler (F-02)</text>
+        <text x="557" y="192" text-anchor="middle" font-size="10" fill="#9a3412">accept_filename() · invoice.exe</text>
+
+        <rect x="454" y="210" width="206" height="40" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+        <text x="557" y="228" text-anchor="middle" font-size="11" font-weight="700">Config / Deps (TB-4)</text>
+        <text x="557" y="242" text-anchor="middle" font-size="9.5" fill="#64748b">DEBUG=true (F-06) · Unversioned (F-08)</text>
+
+        <!-- Data boxes -->
+        <rect x="742" y="54" width="206" height="44" rx="8" fill="#fff" stroke="#854d0e"/>
+        <text x="845" y="73" text-anchor="middle" font-size="11.5" font-weight="700">Registration DB (modelled)</text>
+        <text x="845" y="88" text-anchor="middle" font-size="10" fill="#64748b">Attendee PII records</text>
+
+        <rect x="742" y="110" width="206" height="44" rx="8" fill="#fefce8" stroke="#a16207"/>
+        <text x="845" y="129" text-anchor="middle" font-size="11.5" font-weight="700">Backup Store (F-05)</text>
+        <text x="845" y="144" text-anchor="middle" font-size="10" fill="#a16207">BACKUP_ENCRYPTED=false</text>
+
+        <rect x="742" y="166" width="206" height="38" rx="8" fill="#fff" stroke="#64748b"/>
+        <text x="845" y="189" text-anchor="middle" font-size="11.5" font-weight="700">Uploaded Files (modelled)</text>
+
+        <rect x="742" y="214" width="206" height="36" rx="8" fill="#141c2c"/>
+        <text x="845" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">6-Line Log (09:00–09:05)</text>
+
+        <!-- Arrows -->
+        <line x1="178" y1="82" x2="250" y2="122" stroke="#4f2fb3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="178" y1="146" x2="250" y2="146" stroke="#ea580c" stroke-width="1.6" marker-end="url(#arr)"/>
+        <line x1="178" y1="212" x2="452" y2="75" stroke="#b42318" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+        <line x1="378" y1="115" x2="452" y2="75" stroke="#4f2fb3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="378" y1="138" x2="452" y2="127" stroke="#b42318" stroke-width="1.7" marker-end="url(#arr)"/>
+        <line x1="378" y1="162" x2="452" y2="179" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <line x1="660" y1="127" x2="740" y2="76" stroke="#4f2fb3" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="845" y1="98" x2="845" y2="108" stroke="#a16207" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="660" y1="179" x2="740" y2="185" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="660" y1="85" x2="740" y2="230" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+    <p><strong>Key actor coverage (STRIDE):</strong> External attackers (TA-2 guessing/recon), network observers (TA-3 HTTP cookie interception), storage accessors (TA-4 unencrypted backups), supply-chain drift (TA-5 unpinned deps) — <strong>AND critically TA-1, a legitimate authenticated <code>viewer</code> account performing actions beyond its role.</strong> Full analysis: <code>Research/03_threat_model.md</code>.</p>
+  </section>
+
+  <!-- 4. Severity Matrix -->
+  <section class="card" id="matrix">
+    <h2><span class="num">4</span>Severity Rating Method (1–3 Likelihood × Impact Matrix)</h2>
+    <p>Defined before rating any finding (<code>Research/04_rating_method.md</code>). Multiplication is a <strong>qualitative prioritisation rubric</strong>, not a statistical risk formula. Bands: <strong>9 = Critical</strong>, <strong>6 = High</strong>, <strong>3–4 = Medium</strong>, <strong>1–2 = Low</strong>.</p>
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th style="width:22%">Likelihood \ Impact</th>
+          <th>1 — Low<br><span style="font-weight:400;text-transform:none">Hygiene / no confirmed CVE</span></th>
+          <th>2 — Medium<br><span style="font-weight:400;text-transform:none">Single acct / recon detail</span></th>
+          <th>3 — High<br><span style="font-weight:400;text-transform:none">Bulk PII / exec risk</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>3 — High<br><span style="font-weight:400;text-transform:none">Direct request / trivial</span></th>
+          <td class="c-med"><span class="score">3 · Medium</span></td>
+          <td class="c-high"><span class="score">6 · High</span><div class="chips"><span class="chip">F-03</span><span class="chip">F-04</span></div></td>
+          <td class="c-crit"><span class="score">9 · Critical</span><div class="chips"><span class="chip">F-01</span></div></td>
+        </tr>
+        <tr>
+          <th>2 — Medium<br><span style="font-weight:400;text-transform:none">Precondition / drift</span></th>
+          <td class="c-low"><span class="score">2 · Low</span><div class="chips"><span class="chip">F-08</span></div></td>
+          <td class="c-med"><span class="score">4 · Medium</span><div class="chips"><span class="chip">F-06</span></div></td>
+          <td class="c-high"><span class="score">6 · High</span><div class="chips"><span class="chip">F-02</span></div></td>
+        </tr>
+        <tr>
+          <th>1 — Low<br><span style="font-weight:400;text-transform:none">MITM / storage access</span></th>
+          <td class="c-low"><span class="score">1 · Low</span></td>
+          <td class="c-low"><span class="score">2 · Low</span><div class="chips"><span class="chip">F-07</span></div></td>
+          <td class="c-med"><span class="score">3 · Medium</span><div class="chips"><span class="chip">F-05</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. Log Analysis -->
+  <section class="card" id="log">
+    <h2><span class="num">5</span>Synthetic Log Analysis — Clues vs. Proof</h2>
+    <p>Source: <code>Brief/synthetic-log.txt</code>. Only <strong>F-01</strong> and <strong>F-03</strong> are directly linked to logged behaviours (plus <strong>F-02</strong> as an unverified filename clue). Five findings (<strong>F-04–F-08</strong>) have <strong>no log evidence</strong>.</p>
+    <table>
+      <thead><tr><th>Time</th><th>Log Line</th><th>Linked Finding</th><th>Alternative Explanations</th><th>Does NOT Prove</th></tr></thead>
+      <tbody>
+        <tr><td><code>09:00</code></td><td><code>fail userA</code></td><td>F-03 (direct)</td><td>Typo / forgotten password OR manual guessing</td><td>Brute force or attacker identity</td></tr>
+        <tr><td><code>09:01</code></td><td><code>fail</code></td><td>F-03 (direct)</td><td>Same (note: username omitted in log!)</td><td>That line belongs to <code>userA</code></td></tr>
+        <tr><td><code>09:02</code></td><td><code>fail</code></td><td>F-03 (direct)</td><td>Same (3 attempts in 3 min = low volume)</td><td>Automated attack tooling</td></tr>
+        <tr><td><code>09:03</code></td><td><code>success</code></td><td>F-03 (direct)</td><td>User remembered password OR valid guess</td><td>Unauthorised takeover</td></tr>
+        <tr><td><code>09:04</code></td><td><code>export_all by viewer</code></td><td><strong>F-01 (strongest signal)</strong></td><td>Insider misuse, role error, OR compromised session</td><td>Data exfiltration or byte transfer</td></tr>
+        <tr><td><code>09:05</code></td><td><code>upload invoice.exe</code></td><td>F-02 (filename clue)</td><td>Wrong file chosen OR disallowed upload attempt</td><td>Malware content or execution</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. Evidence Register -->
+  <section class="card" id="findings">
+    <h2><span class="num">6</span>Evidence Register — All 8 Findings</h2>
+    <p>Format: <code>Expected → Actual → Line / Log / Observation → Conclusion → Does NOT establish → Component-specific recommendation</code>. Full Markdown version: <code>Test/evidence-register.md</code>.</p>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-01 · Authorisation enforced in the interface only</div><div><span class="badge b-crit">Critical · 9 (L3×I3)</span> <span class="badge b-notrun">Py retest: Not run</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Export endpoint (<code>DemoApp.can_export</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>Direct:</strong> <code>09:04 export_all by viewer</code></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: deny <code>viewer</code> server-side → Actual: <code>Build/baseline/local_mock.py:4</code> returns <code>True</code> unconditionally (<code>SC-01</code>) → Conclusion: direct request bypasses UI hiding.</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That registration data was exfiltrated externally, who operated the <code>viewer</code> account, or that the account was compromised rather than misused by a legitimate user or misconfigured role.</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Enforce deny-by-default server-side RBAC allowlist on the export endpoint (implemented in <code>local_mock_fixed.py</code>), return HTTP <code>403</code> on denial, and log denied requests.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-02 · Uploads accept all extensions</div><div><span class="badge b-high">High · 6 (L2×I3)</span> <span class="badge b-notrun">Py retest: Not run</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Upload handler (<code>DemoApp.accept_filename</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>Filename clue:</strong> <code>09:05 upload invoice.exe</code></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: allowlist benign extensions only → Actual: <code>Build/baseline/local_mock.py:8</code> returns <code>True</code> for <code>'invoice.exe'</code> (<code>SC-03</code>) → Conclusion: missing extension filtering.</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That <code>invoice.exe</code> contained malware, was stored in an executable directory, or was executed/downloaded (never execute it).</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Apply strict extension allowlist + path traversal/null-byte/double-ext rejection (<code>local_mock_fixed.py</code>), check magic bytes, rename to UUID, store outside web root as non-executable.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-03 · No limit on login attempts</div><div><span class="badge b-high">High · 6 (L3×I2)</span> <span class="badge b-notrun">Py retest: Not run</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Login endpoint (<code>DemoApp.allow_login_attempt</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>Direct:</strong> <code>09:00–09:03</code> (3 fails → 1 success)</div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: cap consecutive attempts → Actual: <code>Build/baseline/local_mock.py:5-7</code> always returns <code>True</code> (<code>SC-02</code>) → Conclusion: unlimited password-guessing exposure.</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That a brute-force or credential-stuffing attack occurred — 3 failures then success is equally consistent with a forgotten password.</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Bound failed attempts (e.g., max 5 per account/IP window in <code>local_mock_fixed.py</code>) with progressive backoff, temporary lockout, and alerting on spikes.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-04 · Weak / hardcoded password in configuration</div><div><span class="badge b-high">High · 6 (L3×I2)</span> <span class="badge b-pass">Config: PASS</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Auth config (<code>PASSWORD</code> setting)</div>
+        <div><div class="field-lbl">Log Link</div><strong>No log evidence</strong></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: externalised secret / hashed storage → Actual: brief cites weak default; baseline <code>dummy-config.txt:2</code> has hardcoded <code>PASSWORD=</code> key (<code>FAIL</code>, redacted len=27). Discrepancy between brief &amp; safe starter placeholder noted.</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That any real credential exists, what password <code>userA</code> typed at <code>09:03</code>, or the privilege level of that account.</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Move credentials out of config files to env/secret manager (<code>PASSWORD_SOURCE=ENV:APP_ADMIN_PASSWORD_HASH</code>), hash user passwords with Argon2id/bcrypt, rotate defaults.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-06 · Debug mode enabled in production</div><div><span class="badge b-med">Medium · 4 (L2×I2)</span> <span class="badge b-pass">Config: PASS</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Runtime error handler (<code>DEBUG</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>No log evidence</strong></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: <code>DEBUG=false</code> → Actual: <code>dummy-config.txt:1 DEBUG=true</code> (<code>FAIL</code> in baseline checker, <code>PASS</code> in remediated).</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That verbose stack traces or secrets actually appeared in HTTP responses (unverified — no error route exists in <code>local_mock.py</code>).</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Set <code>DEBUG=false</code> in production, enforce a startup guard rejecting <code>DEBUG=true</code>, return generic client errors with correlation IDs.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-05 · Unencrypted backup configuration</div><div><span class="badge b-med">Medium · 3 (L1×I3)</span> <span class="badge b-pass">Config: PASS</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Backup pipeline (<code>BACKUP_ENCRYPTED</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>No log evidence</strong></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: encrypted backups at rest → Actual: <code>dummy-config.txt:4 BACKUP_ENCRYPTED=false</code> (<code>FAIL</code> baseline, <code>PASS</code> remediated).</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>Where backups live, whether disk/volume encryption exists separately, or that any backup was accessed or leaked (impact unverified).</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Enable AES-256/KMS encryption at rest in the backup job, separate keys from backup storage, restrict IAM, and run encrypted restore tests.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-07 · Session cookie missing Secure flag</div><div><span class="badge b-low">Low · 2 (L1×I2)</span> <span class="badge b-pass">Config: PASS</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Cookie middleware (<code>COOKIE_SECURE</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>No log evidence</strong></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: <code>COOKIE_SECURE=true</code> → Actual: <code>dummy-config.txt:3 COOKIE_SECURE=false</code> (<code>FAIL</code> baseline, <code>PASS</code> remediated with <code>HttpOnly</code> &amp; <code>SameSite=Lax</code>).</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>Whether traffic runs over plain HTTP, whether a proxy sets HSTS/TLS, or that any session token was intercepted.</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Set <code>Secure=true</code>, <code>HttpOnly=true</code>, <code>SameSite=Lax</code> on session cookies and enforce HTTPS redirects with HSTS.</div>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head"><div class="title">F-08 · Unversioned dependencies</div><div><span class="badge b-low">Low · 2 (L2×I1)</span> <span class="badge b-pass">Config: PASS</span></div></div>
+      <div class="finding-body">
+        <div><div class="field-lbl">Affected Component</div>Build manifest (<code>DEPENDENCIES_VERSIONED</code>)</div>
+        <div><div class="field-lbl">Log Link</div><strong>No log evidence</strong></div>
+        <div class="full"><div class="field-lbl">Evidence Chain</div>Expected: pinned versions &amp; lockfile → Actual: <code>dummy-config.txt:5 DEPENDENCIES_VERSIONED=false</code> (<code>FAIL</code> baseline, <code>PASS</code> remediated + stdlib manifest template).</div>
+        <div class="full dne-box"><div class="field-lbl">What This Does NOT Establish</div>That any installed package has a known CVE or was compromised (the mock uses Python stdlib only).</div>
+        <div class="full"><div class="field-lbl">Component-Specific Recommendation</div>Pin exact versions &amp; hashes in <code>requirements.txt</code>/lockfile when external packages are added, and review upgrades periodically.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Remediation & Genuine Outputs -->
+  <section class="card" id="retest">
+    <h2><span class="num">7</span>Remediation &amp; Captured Verification Evidence</h2>
+    <div class="callout ok">
+      <strong>Genuine captured runs (PowerShell 5.1.26100.9711):</strong> Baseline config check exited <code>1</code> (<code>PASS=0 | FAIL=5</code>), remediated config check exited <code>0</code> (<code>PASS=5 | FAIL=0</code>), and static mock inspection passed <code>9/9</code> pattern checks.
+    </div>
+    <p><strong>Baseline config audit output</strong> (<code>Test/config_audit_baseline_output.txt</code> — password redacted):</p>
+    <pre class="logbox">F-06  DEBUG                   FAIL  Medium (4)  L1  DEBUG=true observed; set DEBUG=false for production.
+F-04  PASSWORD                FAIL  High (6)    L2  Hardcoded PASSWORD key present in config (value redacted, length=27)
+F-07  COOKIE_SECURE           FAIL  Low (2)     L3  COOKIE_SECURE=false observed; set COOKIE_SECURE=true.
+F-05  BACKUP_ENCRYPTED        FAIL  Medium (3)  L4  BACKUP_ENCRYPTED=false observed; enable encryption at rest.
+F-08  DEPENDENCIES_VERSIONED  FAIL  Low (2)     L5  DEPENDENCIES_VERSIONED=false observed; pin exact versions.
+Summary   : PASS=0 | FAIL=5 | WARN=0   |   ExitCode=1</pre>
+    <p><strong>Remediated config audit output</strong> (<code>Test/config_audit_remediated_output.txt</code>):</p>
+    <pre class="logbox">F-06  DEBUG                   PASS  Medium (4)  L3  DEBUG=false (debug mode disabled).
+F-04  PASSWORD_SOURCE         PASS  High (6)    L4  Externalised secret reference observed (ENV:APP_ADMIN_PASSWORD_HASH).
+F-07  COOKIE_SECURE           PASS  Low (2)     L5  COOKIE_SECURE=true observed.
+F-05  BACKUP_ENCRYPTED        PASS  Medium (3)  L8  BACKUP_ENCRYPTED=true observed (still verify real encryption/key mgmt).
+F-08  DEPENDENCIES_VERSIONED  PASS  Low (2)     L9  DEPENDENCIES_VERSIONED=true observed (still maintain lockfile &amp; hashes).
+Summary   : PASS=5 | FAIL=0 | WARN=0   |   ExitCode=0</pre>
+    <div class="callout warn">
+      <strong>Python Runtime Tests — Status: <code>Not run</code>:</strong> Python 3 was not installed in the build environment (<code>python.exe</code> resolved to a 0-byte Windows Store alias). No Python test output has been fabricated. Exact commands to run <code>test_observed_weaknesses.py</code> and <code>test_desired_behaviour.py</code> (both baseline-fail and remediated-pass) are in <code>Test/reproduction-notes.md</code>.
+    </div>
+  </section>
+
+  <!-- 8. Stretch, Disclosure & Reflection -->
+  <section class="card" id="disclosure">
+    <h2><span class="num">8</span>Optional Stretch, Honest Disclosure &amp; Reflection</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Summary</th><th>File Reference</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Optional Stretch #1</strong></td><td>Automated local static config checker (detects F-04–F-08 offline, redacts secrets)</td><td><code>Build/config_audit_check.ps1</code></td></tr>
+        <tr><td><strong>Optional Stretch #2</strong></td><td>Prioritised P1–P4 remediation roadmap with indicative effort estimates</td><td><code>Final/REMEDIATION_PLAN.md</code></td></tr>
+        <tr><td><strong>Sources &amp; Credits</strong></td><td>CareerSwami Project 1 Brief &amp; Starter Kit; Python 3 stdlib docs (<code>docs.python.org/3/tutorial/</code>)</td><td><code>Brief/raw_starter_kit/</code></td></tr>
+        <tr><td><strong>AI Disclosure</strong></td><td>Google Antigravity assisted with drafting docs, CSVs, Python mock fixes, tests, PowerShell checkers, DOCX workbook copy &amp; this HTML report. Learner must review all claims and run Python tests personally before final upload.</td><td><code>Final/WORK_LOG_AND_REFLECTION.md</code></td></tr>
+        <tr><td><strong>Strongest Limitation</strong></td><td>Local simulation only (no live HTTP/DB/backup infrastructure) + Python runtime unit tests currently <code>Not run</code>.</td><td><code>Test/residual-risk-register.md</code></td></tr>
+        <tr><td><strong>Concrete Next Step</strong></td><td>Install Python 3 locally, run the 3 <code>unittest</code> commands, save terminal evidence, update <code>evidence-log.csv</code> &amp; version to <code>v2</code>.</td><td><code>Test/reproduction-notes.md</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    CareerSwami Project 1 · Fictional Local Security Audit Simulation · Print this page (Ctrl+P → Save as PDF) if a PDF copy is required.<br>
+    Zero external CDN assets — opens completely offline.
+  </footer>
+
+</div>
+</body>
+</html>

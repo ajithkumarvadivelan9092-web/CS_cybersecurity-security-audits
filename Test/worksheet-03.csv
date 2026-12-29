@@ -1,0 +1,7 @@
+Check ID,Local setup,Safe action,Expected,Observed,Evidence
+CHK-CFG-BASE,Build/baseline/dummy-config.txt (PowerShell 5.1),Run Build/config_audit_check.ps1 against baseline,Detect 5 FAIL findings (ExitCode=1),PASS=0 | FAIL=5 | WARN=0 (ExitCode=1; password redacted len=27),Test/config_audit_baseline_output.txt
+CHK-CFG-FIX,Build/remediated/dummy-config-remediated.txt (PowerShell 5.1),Run Build/config_audit_check.ps1 against remediated,5 PASS findings (ExitCode=0),PASS=5 | FAIL=0 | WARN=0 (ExitCode=0),Test/config_audit_remediated_output.txt
+CHK-STATIC-PY,Build/baseline & Build/remediated Python files (PowerShell 5.1),Run Build/verify_mock_logic.ps1 static text inspection,9/9 pattern checks PASS (not runtime execution),PASS=9 | FAIL=0 (ExitCode=0),Test/static_mock_inspection_output.txt
+CHK-PY-OBS,Build/baseline/test_observed_weaknesses.py (Python 3 needed),python -m unittest -v test_observed_weaknesses.py,3 baseline weakness tests PASS,Not run — Python 3 not installed locally,Test/reproduction-notes.md
+CHK-PY-DES-BASE,Build/test_desired_behaviour.py with MOCK_TARGET=baseline,python -m unittest -v test_desired_behaviour.py,6 security assertions FAIL against weak baseline,Not run — Python 3 not installed locally,Test/reproduction-notes.md
+CHK-PY-DES-FIX,Build/test_desired_behaviour.py with MOCK_TARGET=remediated,python -m unittest -v test_desired_behaviour.py,8 desired-behaviour tests PASS,Not run — Python 3 not installed locally,Test/reproduction-notes.md

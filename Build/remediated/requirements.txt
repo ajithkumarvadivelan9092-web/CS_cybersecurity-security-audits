@@ -1,0 +1,6 @@
+# Requirements manifest — Fictional Event-Registration Mock (F-08 example)
+# This local teaching mock uses Python 3 standard library ONLY.
+# Zero third-party packages are required or installed.
+#
+# In a real application, pin exact package versions and verify hashes, e.g.:
+# some-web-framework==3.1.2 --hash=sha256:<replace-with-real-hash>

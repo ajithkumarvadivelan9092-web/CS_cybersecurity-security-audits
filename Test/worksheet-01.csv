@@ -1,0 +1,6 @@
+Asset,Trust boundary,Local method,Excluded action,Authorisation
+"Fictional starter brief & 6-line synthetic log (Brief/starter-brief.txt, Brief/synthetic-log.txt)",TB-1/TB-2 (Audit trail),Read-only timeline & competing-hypothesis review,Claiming proof of breach; correlating unrelated external data,Project 1 Brief (local learning simulation)
+"Dummy config files (Brief/dummy-config.txt, Build/remediated/dummy-config-remediated.txt)",TB-4 (Config to runtime),Manual line inspection & config_audit_check.ps1,Using real passwords or scanning production configs,Project 1 Brief (self-owned local files)
+"Local mock app baseline & fixed (Build/baseline/local_mock.py, Build/remediated/local_mock_fixed.py)",TB-1 (Client to server API),Code review & harmless string unit tests (unittest),Network probing; destructive load/DoS testing; external scanners,Project 1 Brief (local mock code)
+"Upload filename string ('invoice.exe')",TB-1/TB-2 (Upload handler),String-only allowlist check in accept_filename(),"Creating, downloading, opening, or executing invoice.exe",Project 1 Brief (safety exclusion)
+"Any third-party system, university portal, website, or friend's project",Out of scope,None (strictly forbidden),Scanning; probing; login attempts; phishing; social engineering,NOT AUTHORISED (explicitly excluded)

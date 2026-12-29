@@ -1,0 +1,11 @@
+# Synthetic 6-Line Event Log (Preserved Raw From Project Brief)
+# Source: CareerSwami Project 1 Brief & starter-brief.txt
+# NOTICE: Entirely fictional and synthetic. Not from any real system or user.
+# Do NOT treat log entries as proof of exploitation without corroborating evidence.
+
+09:00 fail userA
+09:01 fail
+09:02 fail
+09:03 success
+09:04 export_all by viewer
+09:05 upload invoice.exe

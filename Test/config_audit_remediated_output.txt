@@ -1,0 +1,22 @@
+﻿=== Static Config Audit Check (Local Read-Only) ===
+Timestamp : 2026-12-29 19:29:43 +05:30
+Target    : C:\Users\Ajithkumar v\Downloads\project1\Build\remediated\dummy-config-remediated.txt
+Tool      : Build/config_audit_check.ps1 (PowerShell 5.1.26100.9711)
+Note      : Checks config flags only; does NOT verify live runtime behaviour.
+
+
+FindingID Setting                Status Severity   Line Detail                                                         
+--------- -------                ------ --------   ---- ------                                                         
+F-06      DEBUG                  PASS   Medium (4) L3   DEBUG=false (debug mode disabled).                             
+F-04      PASSWORD_SOURCE        PASS   High (6)   L4   Externalised secret reference observed                         
+                                                        (ENV:APP_ADMIN_PASSWORD_HASH).                                 
+F-07      COOKIE_SECURE          PASS   Low (2)    L5   COOKIE_SECURE=true observed.                                   
+F-05      BACKUP_ENCRYPTED       PASS   Medium (3) L8   BACKUP_ENCRYPTED=true observed (still verify real              
+                                                        encryption/key mgmt).                                          
+F-08      DEPENDENCIES_VERSIONED PASS   Low (2)    L9   DEPENDENCIES_VERSIONED=true observed (still maintain lockfile  
+                                                        & hashes).                                                     
+
+
+
+Summary   : PASS=5 | FAIL=0 | WARN=0
+ExitCode=0

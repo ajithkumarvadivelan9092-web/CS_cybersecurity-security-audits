@@ -1,0 +1,20 @@
+﻿=== Static Config Audit Check (Local Read-Only) ===
+Timestamp : 2026-12-29 19:29:42 +05:30
+Target    : C:\Users\Ajithkumar v\Downloads\project1\Build\baseline\dummy-config.txt
+Tool      : Build/config_audit_check.ps1 (PowerShell 5.1.26100.9711)
+Note      : Checks config flags only; does NOT verify live runtime behaviour.
+
+
+FindingID Setting                Status Severity   Line Detail                                                         
+--------- -------                ------ --------   ---- ------                                                         
+F-06      DEBUG                  FAIL   Medium (4) L1   DEBUG=true observed; set DEBUG=false for production.           
+F-04      PASSWORD               FAIL   High (6)   L2   Hardcoded PASSWORD key present in config (value redacted,      
+                                                        length=27); move to secret manager/env reference.              
+F-07      COOKIE_SECURE          FAIL   Low (2)    L3   COOKIE_SECURE=false observed; set COOKIE_SECURE=true.          
+F-05      BACKUP_ENCRYPTED       FAIL   Medium (3) L4   BACKUP_ENCRYPTED=false observed; enable encryption at rest.    
+F-08      DEPENDENCIES_VERSIONED FAIL   Low (2)    L5   DEPENDENCIES_VERSIONED=false observed; pin exact versions.     
+
+
+
+Summary   : PASS=0 | FAIL=5 | WARN=0
+ExitCode=1

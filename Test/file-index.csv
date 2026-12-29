@@ -1,0 +1,40 @@
+File or URL,Purpose,Open or run steps,Version,Access checked
+README.md,Cover page & navigation guide (open first),Open in any text/Markdown viewer,v1.0,Local verified
+Brief/raw_starter_kit/,Untouched original starter kit backup (all 15 files),Extract/read only — do not edit,Starter v1,Local verified
+Brief/starter-brief.txt,Raw fictional brief text,Open in text editor,Raw,Local verified
+Brief/dummy-config.txt,Raw baseline dummy configuration,Open in text editor,Raw,Local verified
+Brief/synthetic-log.txt,Raw 6-line synthetic event log (09:00-09:05),Open in text editor,Raw,Local verified
+Research/01_rules_of_engagement.md,Rules of engagement (written first),Open in Markdown viewer,v1.0,Local verified
+Research/02_data_flow_diagram.md,Data-flow sketch (Mermaid + ASCII) & trust boundaries,Open in Markdown viewer,v1.0,Local verified
+Research/03_threat_model.md,Actor-centred & STRIDE threat model,Open in Markdown viewer,v1.0,Local verified
+Research/04_rating_method.md,1-3 Likelihood x Impact matrix & separation check,Open in Markdown viewer,v1.0,Local verified
+Research/05_audit_checklist.md,Examined vs deliberately not examined checklist,Open in Markdown viewer,v1.0,Local verified
+Build/baseline/local_mock.py,Untouched starter vulnerable mock,python -m unittest -v (after installing Python 3),Starter v1,Local verified
+Build/baseline/test_observed_weaknesses.py,Starter tests asserting weak baseline behaviour,cd Build/baseline; python -m unittest -v,Starter v1,Local verified
+Build/baseline/dummy-config.txt,Baseline config copy for static checker,Passed to config_audit_check.ps1,Starter v1,Local verified
+Build/remediated/local_mock_fixed.py,Remediated mock (RBAC + lockout + upload allowlist),Used by test_desired_behaviour.py,v1.0,Local verified
+Build/remediated/dummy-config-remediated.txt,Remediated target config (env secret ref + safe flags),Passed to config_audit_check.ps1,v1.0,Local verified
+Build/remediated/requirements.txt,Stdlib-only manifest & pinning template (F-08),Open in text editor,v1.0,Local verified
+Build/test_desired_behaviour.py,New 8-test unittest suite (baseline fail / fixed pass),MOCK_TARGET=baseline|remediated python -m unittest -v,v1.0,Local verified
+Build/config_audit_check.ps1,Optional stretch: automated local config checker,powershell -NoProfile -ExecutionPolicy Bypass -File Build/config_audit_check.ps1 -ConfigPath <file>,v1.0,Executed locally
+Build/verify_mock_logic.ps1,Static Python code pattern inspection (PowerShell),powershell -NoProfile -ExecutionPolicy Bypass -File Build/verify_mock_logic.ps1,v1.0,Executed locally
+Test/evidence-register.md,All 8 findings with evidence & 'does not establish',Open in Markdown viewer,v1.0,Local verified
+Test/log-analysis.md,Clues vs proof deep dive on 6-line synthetic log,Open in Markdown viewer,v1.0,Local verified
+Test/reproduction-notes.md,Exact commands & Python 'Not run' honesty note,Open in Markdown viewer,v1.0,Local verified
+Test/residual-risk-register.md,Before/after & unverified impact register (CP 05),Open in Markdown viewer,v1.0,Local verified
+Test/config_audit_baseline_output.txt,Real captured output from baseline config check,Open in text editor (ExitCode=1),v1.0,Local verified
+Test/config_audit_remediated_output.txt,Real captured output from remediated config check,Open in text editor (ExitCode=0),v1.0,Local verified
+Test/static_mock_inspection_output.txt,Real captured output from static mock check,Open in text editor (PASS=9),v1.0,Local verified
+Test/evidence-log.csv,Master requirement & test tracker (CP 00-06),Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-01.csv,Completed Checkpoint 01 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-02.csv,Completed Checkpoint 02 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-03.csv,Completed Checkpoint 03 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-04.csv,Completed Checkpoint 04 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-05.csv,Completed Checkpoint 05 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/worksheet-06.csv,Completed Checkpoint 06 worksheet,Open in Excel/Calc/Sheets,v1.0,Local verified
+Test/file-index.csv,Master index of all project files,Open in Excel/Calc/Sheets,v1.0,Local verified
+Final/CS_cybersecurity-security-audits_YourName_v1_Report.html,Standalone printable visual audit report,Open in any web browser (Print -> Save as PDF),v1.0,Local verified
+Final/EXECUTIVE_SUMMARY.md,Concise 1-page leadership summary (no secrets),Open in Markdown viewer,v1.0,Local verified
+Final/REMEDIATION_PLAN.md,Optional stretch: prioritised roadmap w/ effort,Open in Markdown viewer,v1.0,Local verified
+Final/WORK_LOG_AND_REFLECTION.md,Work log, assumptions, AI disclosure & reflection,Open in Markdown viewer,v1.0,Local verified
+Final/CS_cybersecurity-security-audits_YourName_v1_Workbook.docx,Populated editable Student Workbook (copy of starter),Open in Word / LibreOffice / Google Docs,v1.0,Local verified

@@ -1,0 +1,17 @@
+﻿=== Static Python Mock Inspection (PowerShell — NOT Python Runtime) ===
+Timestamp : 2026-12-29 19:29:44 +05:30
+Tool      : Build/verify_mock_logic.ps1 (PowerShell 5.1.26100.9711)
+IMPORTANT : Static text inspection only. Run 'python -m unittest -v' after installing Python 3.
+
+[PASS] SC-01 (baseline): can_export unconditionally returns True (expected weak baseline)
+[PASS] SC-02 (baseline): allow_login_attempt unconditionally returns True (expected weak)
+[PASS] SC-03 (baseline): accept_filename unconditionally returns True (expected weak)
+[PASS] SC-04 (remediated): ALLOWED_EXPORT_ROLES allowlist present without viewer
+[PASS] SC-05 (remediated): MAX_LOGIN_ATTEMPTS = 5 enforcement present
+[PASS] SC-06 (remediated): ALLOWED_EXTENSIONS allowlist present without .exe
+[PASS] SC-07 (remediated): Path traversal / separator / null byte checks present
+[PASS] SC-08 (tests): Baseline observed-weakness tests present (3 test methods)
+[PASS] SC-09 (tests): Desired-behaviour tests present (8 test methods)
+
+Summary   : PASS=9 | FAIL=0
+ExitCode=0

@@ -1,0 +1,11 @@
+Report section,Evidence file,Scope limit,Remediation owner,Retest status
+Executive Summary,Final/EXECUTIVE_SUMMARY.md,Fictional local simulation; no real system tested or compromised,Learner / App Owner (alias),Static checks done; Python runtime pending
+Rules of Engagement,Research/01_rules_of_engagement.md,Local workspace only; no third-party or destructive testing,Auditor (alias),Complete
+Data-Flow & Threat Model,Research/02_data_flow_diagram.md; Research/03_threat_model.md,DB/HTTP/backup components modelled from brief (not in mock),Architect / App Owner (alias),Complete
+Severity Rating Method,Research/04_rating_method.md,1-3 rubric is qualitative prioritisation (not statistical risk),Auditor (alias),Complete
+Evidence Register (F-01 to F-08),Test/evidence-register.md,Log clues separated from proof; unverified impact flagged,Engineering Lead (alias),Mixed (5 config PASS; 3 Python Not run)
+Log Analysis (09:00-09:05),Test/log-analysis.md,Missing IP/session ID/username on lines 2-4; cannot prove breach,SOC / App Owner (alias),Complete
+Config Static Audit Outputs,Test/config_audit_baseline_output.txt; Test/config_audit_remediated_output.txt,Checks config flags only — not live runtime behaviour,DevOps / App Owner (alias),PASS (baseline Exit=1; remediated Exit=0)
+Python Mock Unit Tests,Build/baseline/test_observed_weaknesses.py; Build/test_desired_behaviour.py,Python 3 unavailable in this build session,QA / Developer (alias),Not run (static inspection 9/9 PASS)
+Residual-Risk Register,Test/residual-risk-register.md,Lists 6 unverified impact scenarios honestly,Risk Owner (alias),Complete
+Work Log & AI Disclosure,Final/WORK_LOG_AND_REFLECTION.md,AI assistance & unrun checks disclosed transparently,Learner (alias),Complete

@@ -1,0 +1,9 @@
+# Remediated dummy configuration (fictional teaching example — no real secrets).
+# Demonstrates safe target values for F-04, F-05, F-06, F-07, F-08.
+DEBUG=false
+PASSWORD_SOURCE=ENV:APP_ADMIN_PASSWORD_HASH
+COOKIE_SECURE=true
+COOKIE_HTTPONLY=true
+COOKIE_SAMESITE=Lax
+BACKUP_ENCRYPTED=true
+DEPENDENCIES_VERSIONED=true
